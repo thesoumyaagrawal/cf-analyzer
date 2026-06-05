@@ -24,10 +24,9 @@ A concise summary is sent to **Google Gemini** (`gemini-2.0-flash`) which return
 | Layer      | Technology                                                                                   |
 | ---------- | -------------------------------------------------------------------------------------------- |
 | Frontend   | React 18, Vite, TypeScript, TailwindCSS, shadcn/ui, Recharts, TanStack Query v5, Zustand    |
-| Backend    | Node.js 20, Express 4, TypeScript, Mongoose, Zod, JWT (access + refresh), bcrypt, Winston   |
-| Database   | MongoDB Atlas (free tier, TTL-indexed cache collection)                                      |
+| Backend    | Node.js 20, Express 4, TypeScript, Axios, Zod, Winston, express-rate-limit                  |
 | AI         | Google Gemini `gemini-2.0-flash` with rule-based fallback                                   |
-| Deployment | Vercel (client) · Render (server) · MongoDB Atlas · GitHub Actions CI                       |
+| Deployment | Vercel (client) · Render (server) · GitHub Actions CI                                       |
 
 ---
 
@@ -41,32 +40,25 @@ cf-insight/
 │   │   ├── api/                   # Axios instances + typed endpoint functions
 │   │   ├── components/
 │   │   │   ├── ui/                # shadcn/ui primitives
-│   │   │   ├── charts/            # TagRadar, RatingLine, DifficultyHist, VerdictPie
-│   │   │   ├── layout/            # Navbar, Sidebar, Footer
-│   │   │   └── shared/            # Loader, ErrorBoundary, EmptyState
+│   │   │   └── layout/            # Navbar
 │   │   ├── features/              # Feature-sliced modules
-│   │   │   ├── auth/
 │   │   │   ├── dashboard/
-│   │   │   ├── compare/
-│   │   │   └── suggestions/
-│   │   ├── hooks/                 # useAuth, useCFProfile, useSuggestions
+│   │   │   └── compare/
+│   │   ├── hooks/                 # TanStack Query data hooks
 │   │   ├── lib/                   # cn(), formatters, constants
-│   │   ├── routes/                # Router + protected-route guard
+│   │   ├── routes/                # React Router routes
 │   │   ├── store/                 # Zustand slices
 │   │   └── types/                 # Shared domain types
 │   └── ...config files
 │
 ├── server/                        # Express API
 │   ├── src/
-│   │   ├── config/                # Zod-validated env, db, logger
+│   │   ├── config/                # Zod-validated env, logger
 │   │   ├── modules/
-│   │   │   ├── auth/              # Register / login / refresh / logout
 │   │   │   ├── codeforces/        # CF API client + analysis engine + cache
-│   │   │   ├── ai/                # Gemini client + prompt builder + fallback
-│   │   │   ├── friends/
-│   │   │   └── history/
-│   │   ├── middleware/            # auth guard, Zod validator, rate limiter, error handler
-│   │   └── utils/                 # ApiError, asyncHandler, token helpers
+│   │   │   └── ai/                # Gemini client + prompt builder + fallback
+│   │   ├── middleware/            # Zod validator, rate limiter, error handler
+│   │   └── utils/                 # ApiError, asyncHandler
 │   └── tests/
 │
 ├── eslint.config.js               # Shared flat config (ESLint 9)
@@ -84,7 +76,6 @@ cf-insight/
 | ----------------- | -------- |
 | Node.js           | ≥ 20     |
 | npm               | ≥ 10     |
-| MongoDB           | Atlas free tier or local |
 
 ### 1 · Clone and install
 
@@ -105,11 +96,10 @@ Open `server/.env` and fill in:
 
 | Variable              | Description                                             |
 | --------------------- | ------------------------------------------------------- |
-| `MONGODB_URI`         | MongoDB Atlas connection string                         |
-| `JWT_ACCESS_SECRET`   | ≥ 32-char random string for signing access tokens       |
-| `JWT_REFRESH_SECRET`  | ≥ 32-char random string for signing refresh tokens      |
 | `GEMINI_API_KEY`      | From [aistudio.google.com](https://aistudio.google.com) |
 | `CLIENT_URL`          | `http://localhost:5173` in development                  |
+| `CF_API_BASE`         | Codeforces API base URL                                 |
+| `CACHE_TTL_SECONDS`   | In-memory analysis cache TTL                            |
 
 Open `client/.env`:
 
@@ -134,42 +124,18 @@ npm run dev -w server    # Express only (tsx watch)
 
 ## API Endpoints
 
-### Auth
-
-| Method | Path                  | Auth | Description                    |
-| ------ | --------------------- | ---- | ------------------------------ |
-| POST   | `/api/auth/register`  | ✗    | Create account                 |
-| POST   | `/api/auth/login`     | ✗    | Login, sets refresh cookie     |
-| POST   | `/api/auth/refresh`   | ✗    | Rotate refresh token           |
-| GET    | `/api/auth/me`        | ✓    | Current user info              |
-| POST   | `/api/auth/logout`    | ✓    | Clears refresh cookie          |
-
 ### Codeforces
 
-| Method | Path                       | Auth | Description                          |
-| ------ | -------------------------- | ---- | ------------------------------------ |
-| GET    | `/api/cf/:handle`          | ✓    | Fetch + cache analysis payload       |
-| DELETE | `/api/cf/:handle/cache`    | ✓    | Invalidate cached entry              |
+| Method | Path                       | Description                          |
+| ------ | -------------------------- | ------------------------------------ |
+| GET    | `/api/cf/:handle`          | Fetch + cache analysis payload       |
+| DELETE | `/api/cf/:handle/cache`    | Invalidate cached entry              |
 
 ### AI
 
-| Method | Path                  | Auth | Description                           |
-| ------ | --------------------- | ---- | ------------------------------------- |
-| POST   | `/api/ai/suggestions` | ✓    | Generate Gemini coaching response     |
-
-### Friends
-
-| Method | Path                        | Auth | Description                 |
-| ------ | --------------------------- | ---- | --------------------------- |
-| GET    | `/api/friends`              | ✓    | List friends                |
-| POST   | `/api/friends`              | ✓    | Add friend by CF handle     |
-| DELETE | `/api/friends/:handle`      | ✓    | Remove friend               |
-
-### History
-
-| Method | Path               | Auth | Description                    |
-| ------ | ------------------ | ---- | ------------------------------ |
-| GET    | `/api/history`     | ✓    | Last 10 lookups for this user  |
+| Method | Path                  | Description                           |
+| ------ | --------------------- | ------------------------------------- |
+| POST   | `/api/ai/suggestions` | Generate Gemini coaching response     |
 
 ---
 

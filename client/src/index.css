@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ── Dark theme (default) ───────────────────────────────────────────────── */
+  :root {
+    --background: 222 25% 4%;
+    --foreground: 210 30% 95%;
+
+    --card: 222 25% 7%;
+    --card-foreground: 210 30% 95%;
+
+    --popover: 222 25% 7%;
+    --popover-foreground: 210 30% 95%;
+
+    --primary: 220 90% 62%;
+    --primary-foreground: 220 60% 10%;
+
+    --secondary: 220 25% 13%;
+    --secondary-foreground: 210 30% 95%;
+
+    --muted: 220 25% 13%;
+    --muted-foreground: 215 15% 55%;
+
+    --accent: 220 25% 16%;
+    --accent-foreground: 210 30% 95%;
+
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 210 30% 95%;
+
+    --border: 220 25% 12%;
+    --input: 220 25% 11%;
+    --ring: 220 90% 62%;
+
+    --radius: 0.75rem;
+  }
+
+  /* ── Light theme ────────────────────────────────────────────────────────── */
+  .light {
+    --background: 210 20% 98%;
+    --foreground: 222 25% 8%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 25% 8%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 25% 8%;
+
+    --primary: 220 90% 55%;
+    --primary-foreground: 210 30% 98%;
+
+    --secondary: 210 20% 93%;
+    --secondary-foreground: 222 25% 12%;
+
+    --muted: 210 20% 93%;
+    --muted-foreground: 215 15% 45%;
+
+    --accent: 210 20% 90%;
+    --accent-foreground: 222 25% 12%;
+
+    --destructive: 0 84% 58%;
+    --destructive-foreground: 210 30% 98%;
+
+    --border: 214 20% 88%;
+    --input: 214 20% 88%;
+    --ring: 220 90% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { @apply rounded-full bg-muted; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-accent; }
+
+  /* Text selection */
+  ::selection { background: hsl(var(--primary) / 0.25); }
+}
+
+@layer utilities {
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, hsl(var(--primary)), #a78bfa);
+  }
+
+  /* Subtle glow on primary-colored text */
+  .glow-primary {
+    text-shadow: 0 0 24px hsl(var(--primary) / 0.45);
+  }
+
+  /* Card with a top gradient accent line */
+  .card-accent::before {
+    content: '';
+    display: block;
+    height: 2px;
+    background: linear-gradient(90deg, hsl(var(--primary) / 0.8), transparent);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  /* Dot-grid background for hero sections */
+  .dot-grid {
+    background-image: radial-gradient(hsl(var(--muted-foreground) / 0.12) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}

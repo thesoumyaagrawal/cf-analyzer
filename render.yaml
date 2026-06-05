@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: cf-insight-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build -w server
+    startCommand: npm run start -w server
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CF_API_BASE
+        value: https://codeforces.com/api
+      - key: CACHE_TTL_SECONDS
+        value: "3600"
+      - key: WEAK_TAG_MIN_SOLVED
+        value: "5"
+      - key: WEAK_TAG_MAX_AC_RATE
+        value: "0.4"

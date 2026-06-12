@@ -2,10 +2,17 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+
+  // Render automatically provides PORT in production
   PORT: z.coerce.number().default(3001),
 
   GEMINI_API_KEY: z.string().min(1, 'GEMINI_API_KEY is required'),
-  CLIENT_URL: z.string().url('CLIENT_URL must be a valid URL'),
+
+  // For local development fallback
+  CLIENT_URL: z
+    .string()
+    .url('CLIENT_URL must be a valid URL')
+    .default('http://localhost:5173'),
 
   CF_API_BASE: z.string().url().default('https://codeforces.com/api'),
 
@@ -17,7 +24,7 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
-  process.stderr.write('[config] ❌ Invalid environment variables:\n');
+  process.stderr.write('[config]  Invalid environment variables:\n');
   process.stderr.write(JSON.stringify(parsed.error.flatten().fieldErrors, null, 2) + '\n');
   process.exit(1);
 }
